@@ -6,6 +6,11 @@
   },
   "plugins": [
     {
+      "name": "focus-board",
+      "source": "./plugins/focus-board",
+      "description": "Focus band and pane for long sessions, plus a live progress-file skill."
+    },
+    {
       "name": "code-review",
       "source": "./plugins/code-review",
       "description": "Impact-ranked code review: one orchestrator, thin reviewer agents, per-repo config."
