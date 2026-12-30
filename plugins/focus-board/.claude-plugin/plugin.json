@@ -1,0 +1,7 @@
+{
+  "name": "focus-board",
+  "description": "A one-line band and a pane showing what Claude works on, what it needs from you and how far it is, plus a progress-file skill.",
+  "version": "0.1.0",
+  "author": { "name": "DvirMon" },
+  "types": "./types/index.d.ts"
+}
