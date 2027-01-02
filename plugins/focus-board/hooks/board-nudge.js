@@ -2,6 +2,7 @@
 'use strict';
 // Reminds Claude to report through focus_update during long work.
 // Usage: node board-nudge.js <start|prompt|tool|stop>  (hook JSON on stdin).
+// `stop` does nothing: older settings may still call it, and it must never block.
 // Fails open: any error -> exit 0, no output. FOCUS_BOARD_NUDGE=off disables.
 
 const fs = require('fs');
@@ -16,9 +17,6 @@ const NUDGE =
   'Long work with no focus board update. Call focus_update now (task, workdir, decided, needs, ' +
   'waiting) and keep a progress.md per skill focus-board:progress; call focus_update again with ' +
   'readiness when you finish.';
-const STOP_REASON =
-  'Work finished without a focus board update. Call focus_update with the outcome and readiness ' +
-  '(not-yet | open-mr | merge), then reply again briefly.';
 
 const START =
   'Focus board: when you start real work (3+ steps), call focus_update with the task and workdir, ' +
@@ -44,6 +42,7 @@ const isArtifact = (n) => /artifact/i.test(n);
 function main() {
   if (String(process.env.FOCUS_BOARD_NUDGE || '').toLowerCase() === 'off') return;
   const mode = process.argv[2];
+  if (mode === 'stop') return;
   const raw = fs.readFileSync(0, 'utf8');
   const input = raw.trim() ? JSON.parse(raw) : {};
   if (mode === 'start') {
@@ -60,13 +59,6 @@ function main() {
   if (mode === 'prompt') return save(file, fresh());
 
   const state = load(file);
-  if (mode === 'stop') {
-    if (state.calls >= THRESHOLD && !state.updated && input.stop_hook_active !== true) {
-      console.log(JSON.stringify({ decision: 'block', reason: STOP_REASON }));
-    }
-    return;
-  }
-
   if (mode !== 'tool') return;
   const name = String(input.tool_name || '');
   const target = String((input.tool_input || {}).file_path || '');
