@@ -32,6 +32,14 @@ The board follows the last `progress.md` / `progress.log` that Claude edited,
 or the `progressFile` passed to `focus_update`, and re-reads it every 3 seconds.
 It runs `git` read-only and makes no network calls.
 
+## Hooks
+
+The plugin provides the band, the `/board` pane, the `focus_update` tool and
+the skills. The hooks (`hooks/report-hooks.json`) are not wired by the plugin.
+They are installed at user level by `scripts/wire-hooks.sh`, so they run even
+when the plugin is not loaded. `bash scripts/wire-hooks.sh` adds them to
+`~/.claude/settings.json`; `--remove` takes them out. `scripts/link.sh` runs it.
+
 ## Install
 
 ```

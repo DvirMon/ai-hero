@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 // Reminds Claude to report through focus_update during long work.
-// Usage: node board-nudge.js <prompt|tool|stop>  (hook JSON on stdin).
+// Usage: node board-nudge.js <start|prompt|tool|stop>  (hook JSON on stdin).
 // Fails open: any error -> exit 0, no output. FOCUS_BOARD_NUDGE=off disables.
 
 const fs = require('fs');
@@ -19,6 +19,10 @@ const NUDGE =
 const STOP_REASON =
   'Work finished without a focus board update. Call focus_update with the outcome and readiness ' +
   '(not-yet | open-mr | merge), then reply again briefly.';
+
+const START =
+  'Focus board: when you start real work (3+ steps), call focus_update with the task and workdir, ' +
+  'keep a progress.md per skill focus-board:progress, and call focus_update with readiness when you finish.';
 
 const dir = path.join(os.homedir(), '.claude', 'state', 'board-nudge');
 const fresh = () => ({ calls: 0, updated: false, nudged: false });
@@ -42,6 +46,12 @@ function main() {
   const mode = process.argv[2];
   const raw = fs.readFileSync(0, 'utf8');
   const input = raw.trim() ? JSON.parse(raw) : {};
+  if (mode === 'start') {
+    console.log(JSON.stringify({
+      hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: START },
+    }));
+    return;
+  }
   if (input.agent_id) return;
   const sid = String(input.session_id || '').replace(/[^\w.-]/g, '');
   if (!sid) return;
