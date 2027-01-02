@@ -79,3 +79,6 @@ else:
 PY
 }
 install_pull_hook
+
+# focus-board hooks -> ~/.claude/settings.json. A failure must not abort.
+bash "$REPO/scripts/wire-hooks.sh" || echo "wire-hooks.sh failed; run it by hand"

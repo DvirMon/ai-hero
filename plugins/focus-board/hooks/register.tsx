@@ -146,9 +146,10 @@ export const register: Register = on => {
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     const now = await read($, board)
-    if (now.task === '' && !now.progress) return next(e)
-
     const { Box, Text } = $.ui.resolve(e)
+    if (now.task === '' && !now.progress) {
+      return <Text dimColor>Focus · idle  (focus_update starts it)</Text>
+    }
     const color = now.needs.length > 0 ? 'red' : now.waiting.length > 0 ? 'yellow' : 'green'
 
     return (
