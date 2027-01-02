@@ -8,7 +8,7 @@
     {
       "name": "focus-board",
       "source": "./plugins/focus-board",
-      "description": "Focus band and pane for long sessions, plus a live progress-file skill."
+      "description": "Focus band and pane for long sessions, plus live progress and visual report skills with nudge hooks."
     },
     {
       "name": "code-review",

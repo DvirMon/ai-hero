@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REPORT NAME</title>
+<style>
+:root {
+  --bg: #f7f7f5; --card: #ffffff; --text: #1b1b1f; --muted: #5b5b66; --line: #dcdce2;
+  --red: #a4161a; --red-bg: #fde8e8;
+  --amber: #8a4b00; --amber-bg: #fff1d6;
+  --green: #17652b; --green-bg: #e0f5e6;
+  --blue: #0b4f9e; --blue-bg: #e2eefc;
+  --grey: #4d4d57; --grey-bg: #ececf0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131316; --card: #1d1d22; --text: #ececf1; --muted: #a3a3b0; --line: #34343c;
+    --red: #ff9a9a; --red-bg: #4a1c1e;
+    --amber: #ffc971; --amber-bg: #4a3512;
+    --green: #8fe0a3; --green-bg: #173a22;
+    --blue: #9cc7ff; --blue-bg: #17304f;
+    --grey: #c2c2cc; --grey-bg: #2c2c33;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #131316; --card: #1d1d22; --text: #ececf1; --muted: #a3a3b0; --line: #34343c;
+  --red: #ff9a9a; --red-bg: #4a1c1e;
+  --amber: #ffc971; --amber-bg: #4a3512;
+  --green: #8fe0a3; --green-bg: #173a22;
+  --blue: #9cc7ff; --blue-bg: #17304f;
+  --grey: #c2c2cc; --grey-bg: #2c2c33;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main { max-width: 860px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; overflow-wrap: anywhere; }
+h2 { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 32px 0 12px; }
+.verdict { font-size: 21px; line-height: 1.35; font-weight: 600; margin: 8px 0 0; max-width: 70ch; }
+p, li { max-width: 70ch; }
+small { color: var(--muted); font-size: 13px; }
+.chip {
+  display: inline-block; padding: 2px 10px; border-radius: 999px;
+  font-size: 13px; font-weight: 600; vertical-align: middle; white-space: nowrap;
+}
+.red { color: var(--red); background: var(--red-bg); }
+.amber { color: var(--amber); background: var(--amber-bg); }
+.green { color: var(--green); background: var(--green-bg); }
+.blue { color: var(--blue); background: var(--blue-bg); }
+.grey { color: var(--grey); background: var(--grey-bg); }
+.cards { display: grid; gap: 12px; }
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  padding: 14px 16px; overflow-wrap: anywhere;
+}
+.card h3 { font-size: 16px; margin: 6px 0 4px; }
+.card p { margin: 0 0 6px; }
+.tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.tile { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.tile .num { display: block; font-size: 32px; font-weight: 700; line-height: 1.1; }
+.tile .label { font-size: 13px; color: var(--muted); }
+details {
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  padding: 10px 16px; margin-bottom: 8px;
+}
+summary { cursor: pointer; font-weight: 600; }
+summary small { display: block; font-weight: 400; }
+details[open] summary { margin-bottom: 8px; }
+pre { overflow-x: auto; max-width: 100%; }
+footer { margin-top: 32px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>REPORT NAME</h1>
+  <span class="chip blue">&#9679; In progress</span>
+  <p class="verdict">One sentence: what happened and where it stands.</p>
+</header>
+
+<section>
+  <h2>Needs you</h2>
+  <div class="cards">
+    <article class="card">
+      <span class="chip amber">&#9888; Decide</span>
+      <h3>Decision or action only the user can take</h3>
+      <p>Why it matters, in one line. <strong>Recommendation:</strong> what to pick.</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <h2>Key numbers</h2>
+  <div class="tiles">
+    <div class="tile"><span class="num">0</span><span class="label">Label</span></div>
+    <div class="tile"><span class="num">0</span><span class="label">Label</span></div>
+    <div class="tile"><span class="num">0</span><span class="label">Label</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>Findings</h2>
+  <div class="cards">
+    <article class="card">
+      <span class="chip red">&#10006; High</span>
+      <h3>Most severe finding</h3>
+      <p>One line on why it matters. Action or status.</p>
+    </article>
+    <article class="card">
+      <span class="chip amber">&#9888; Medium</span>
+      <h3>Finding title</h3>
+      <p>One line on why it matters. Action or status.</p>
+    </article>
+    <article class="card">
+      <span class="chip green">&#10004; Done</span>
+      <h3>Finding title</h3>
+      <p>One line on why it matters. Action or status.</p>
+    </article>
+    <article class="card">
+      <span class="chip blue">&#9432; Info</span>
+      <h3>Finding title</h3>
+      <p>One line on why it matters. Action or status.</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <h2>Details</h2>
+  <details>
+    <summary>Reasoning<small>Why the verdict is what it is.</small></summary>
+    <p>Full reasoning.</p>
+  </details>
+  <details>
+    <summary>Options considered (N)<small>Options compared and the one recommended.</small></summary>
+    <p>Options table or list.</p>
+  </details>
+  <details>
+    <summary>Sources and evidence (N)<small>Links and the claim each one backs.</small></summary>
+    <ul><li><a href="#">Source</a>: the claim it supports.</li></ul>
+  </details>
+  <details>
+    <summary>Not checked<small>What this report did not cover.</small></summary>
+    <p>List what was skipped and why.</p>
+  </details>
+</section>
+
+<footer>Scope: BRANCH OR SCOPE &middot; YYYY-MM-DD &middot; Based on: SOURCES &middot; Change: what changed in this version</footer>
+
+</main>
+</body>
+</html>
