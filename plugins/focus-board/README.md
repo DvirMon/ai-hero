@@ -12,6 +12,14 @@ Shows what Claude is working on while a long session runs.
   `FOCUS_REPORT=off` disables both.
 - Guard hooks: deny artifact publishing from subagents and creating a second
   report when a state file exists; SessionStart reminds Claude of the report.
+- Session registry: hooks record each session in `~/.claude/state/sessions/`.
+  A session is lost when it did not end cleanly, was active in the last 7 days
+  and its process is gone. SessionEnd does not run when a terminal closes or
+  the machine reboots, so the last hook or status line heartbeat counts.
+  `FOCUS_SESSIONS=off` disables it.
+- `/focus-board:sessions`: lists lost sessions with a resume line.
+- `cc-sessions`: same list from a terminal (`--all`, `--json`). Put the plugin's
+  `bin` folder on PATH. A new session shows up to 5 lost ones at startup.
 
 One shared report per piece of work. The state file is
 `~/.claude/focus-board/reports/<key>.json`. Only the orchestrating
