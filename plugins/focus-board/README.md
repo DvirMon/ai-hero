@@ -2,8 +2,15 @@
 
 Shows what Claude is working on while a long session runs.
 
-- A band above the prompt: task, readiness, first thing it needs, progress.
-- `/board`: a pane with needs, waits, unasked decisions and the branch.
+- A one-line band above the prompt: status, task, done/total, first decision
+  or current step.
+- `/board`: a pane with a status chip, decision cards, the step list, folded
+  waits and unasked decisions, and the branch.
+- Decisions: `needs` takes `{ question, options: [{ label, tradeoff }],
+  recommended, why }` or a plain string. An option button fills the prompt box
+  with `<question>: <label>`; it never sends, and keeps a typed draft.
+- Status color always comes with a symbol and a word. Red needs you or
+  blocked, amber waiting, blue in progress, green done or ready.
 - `focus_update`: the tool Claude reports through.
 - `focus-board:progress`: skill that keeps a live `progress.md`.
 - `focus-board:report`: skill that publishes long results as one visual artifact page.
