@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 const fs = require('fs');
+const os = require('os');
+const path = require('path');
 const { execSync } = require('child_process');
 
 const DIM = '\x1b[2m', RESET = '\x1b[0m';
@@ -93,12 +95,115 @@ if (cw && typeof cw.context_window_size === 'number') {
   pct = Math.min(100, Math.round((ctx / limit) * 100));
 }
 
+// --- Session registry: heartbeat + lost-session count. Never throws. ---
+const HEARTBEAT_MS = 30000;
+const LOST_WINDOW_MS = 7 * 24 * 3600 * 1000;
+const NO_PID_GRACE_MS = 10 * 60 * 1000;
+const MAX_SCAN = 200;
+
+function claudeDir() {
+  return path.join(os.homedir(), '.claude');
+}
+
+// Best effort: pid of the live CLI process, from ~/.claude/sessions/*.json.
+function findPid(sessionId) {
+  try {
+    const dir = path.join(claudeDir(), 'sessions');
+    for (const f of fs.readdirSync(dir).slice(0, MAX_SCAN)) {
+      if (!f.endsWith('.json')) continue;
+      try {
+        const j = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+        if (j && j.sessionId === sessionId && validPid(j.pid)) return j.pid;
+      } catch { /* skip */ }
+    }
+  } catch { /* none */ }
+  return undefined;
+}
+
+function heartbeat(regDir, sessionId, name, cwd, branch) {
+  try {
+    const file = path.join(regDir, `${sessionId}.json`);
+    const now = Date.now();
+    let rec = null;
+    try { rec = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { /* new */ }
+    if (rec && typeof rec.lastSeen === 'number' && now - rec.lastSeen < HEARTBEAT_MS) return;
+    if (!rec || typeof rec !== 'object') {
+      rec = { sessionId, name: '', cwd: '', branch: '', startedAt: now, endedClean: false, endReason: '' };
+    }
+    if (!validPid(rec.pid)) {
+      const pid = findPid(sessionId);
+      if (pid !== undefined) rec.pid = pid;
+    }
+    if (name) rec.name = name;
+    rec.cwd = cwd;
+    rec.branch = branch || '';
+    rec.lastSeen = now;
+    fs.mkdirSync(regDir, { recursive: true });
+    const tmp = `${file}.${process.pid}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(rec));
+    try { fs.renameSync(tmp, file); } catch {
+      // Windows: rename fails (EPERM/EBUSY) while another process reads the target.
+      fs.writeFileSync(file, JSON.stringify(rec));
+      try { fs.unlinkSync(tmp); } catch { /* ignore */ }
+    }
+  } catch { /* never break the statusline */ }
+}
+
+function validPid(p) {
+  return Number.isInteger(p) && p > 0;
+}
+
+// EPERM = exists but not ours = alive. A live pid whose
+// ~/.claude/sessions/<pid>.json names another session was reused.
+function pidAlive(pid, id) {
+  try { process.kill(pid, 0); } catch (e) { if (!e || e.code !== 'EPERM') return false; }
+  try {
+    const j = JSON.parse(fs.readFileSync(path.join(claudeDir(), 'sessions', `${pid}.json`), 'utf8'));
+    return !(j && j.sessionId && j.sessionId !== id);
+  } catch { return true; }
+}
+
+// Keep in sync with isLost() in plugins/focus-board/hooks/session-registry.js.
+function countLost(regDir, currentId) {
+  let n = 0;
+  try {
+    const now = Date.now();
+    for (const f of fs.readdirSync(regDir).slice(0, MAX_SCAN)) {
+      if (!f.endsWith('.json')) continue;
+      try {
+        const r = JSON.parse(fs.readFileSync(path.join(regDir, f), 'utf8'));
+        if (!r || r.endedClean || r.sessionId === currentId) continue;
+        if (typeof r.lastSeen !== 'number' || !(now - r.lastSeen < LOST_WINDOW_MS)) continue;
+        if (validPid(r.pid) ? pidAlive(r.pid, r.sessionId) : now - r.lastSeen <= NO_PID_GRACE_MS) continue;
+        n++;
+      } catch { /* malformed: ignore */ }
+    }
+  } catch { /* no dir */ }
+  return n;
+}
+
+const sessionId = data.session_id || '';
+const sessionName = data.session_name || '';
+const trackSessions = process.env.FOCUS_SESSIONS !== 'off';
+const regDir = path.join(claudeDir(), 'state', 'sessions');
+if (sessionId && trackSessions) heartbeat(regDir, sessionId, sessionName, cwd, branch);
+const lost = trackSessions ? countLost(regDir, sessionId) : 0;
+
 const segments = [];
+if (sessionId) {
+  const shortId = sessionId.slice(0, 8);
+  const nm = sessionName.length > 28 ? sessionName.slice(0, 27) + '…' : sessionName;
+  segments.push(nm
+    ? `\x1b[1m${CYAN}${nm}${RESET} ${DIM}${shortId}${RESET}`
+    : `${DIM}${shortId}${RESET}`);
+}
 if (branch) segments.push(`${MAGENTA}⎇ ${branch}${isDirty ? '*' : ''}${RESET}`);
 segments.push(`${BLUE}${modelName}${RESET}`);
 if (ctx) segments.push(`${pctColor(pct)}${pct}% ctx${RESET} ${DIM}(${fmt(ctx)}/${fmt(limit)})${RESET}`);
 if (totalIn || totalOut) {
   segments.push(`${CYAN}↑${fmt(totalIn)}${RESET} ${YELLOW}↓${fmt(totalOut)}${RESET}`);
 }
+// `cc-sessions` lists the lost sessions counted here.
+if (lost > 0) segments.push(`${YELLOW}⚠ ${lost} lost${RESET}`);
 
 process.stdout.write(segments.join(`${DIM} | ${RESET}`));
