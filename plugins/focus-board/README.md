@@ -18,8 +18,8 @@ Shows what Claude is working on while a long session runs.
   the machine reboots, so the last hook or status line heartbeat counts.
   `FOCUS_SESSIONS=off` disables it.
 - Board nudge: after 5 edit/Bash/agent/MCP calls with no `focus_update` or
-`progress.md` write in a turn, a hook reminds Claude once; Stop blocks once
-if work ended unreported. `FOCUS_BOARD_NUDGE=off` disables it.
+`progress.md` write in a turn, a hook reminds Claude once. It never
+blocks Stop. `FOCUS_BOARD_NUDGE=off` disables it.
 - `/focus-board:sessions`: lists lost sessions with a resume line.
 - `cc-sessions`: same list from a terminal (`--all`, `--json`). Put the plugin's
   `bin` folder on PATH. A new session shows up to 5 lost ones at startup.
